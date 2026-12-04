@@ -1,5 +1,6 @@
 {
     "name": "jatayu/laravel-error-bucket",
+    "version": "1.0.0",
     "description": "Reusable Laravel SDK for reporting exceptions and error logs to Error Bucket.",
     "keywords": [
         "laravel",
