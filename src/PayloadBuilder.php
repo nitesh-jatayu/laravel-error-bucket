@@ -298,12 +298,14 @@ class PayloadBuilder
     {
         $vendorPrefix = str_replace('\\', '/', base_path('vendor')).'/';
         $packageSrcPrefix = str_replace('\\', '/', realpath(__DIR__) ?: __DIR__).'/';
-        $skipPrefixes = [
+        $skipPrefixes = array_values(array_unique([
             $packageSrcPrefix,
+            str_replace('\\', '/', __DIR__).'/',
+            str_replace('\\', '/', base_path('vendor/jatayu/laravel-error-bucket/src/')),
             str_replace('\\', '/', base_path('vendor/monolog/')),
             str_replace('\\', '/', base_path('vendor/laravel/framework/src/Illuminate/Log/')),
             str_replace('\\', '/', base_path('vendor/laravel/framework/src/Illuminate/Support/Facades/')),
-        ];
+        ]));
 
         $frames = [];
 
