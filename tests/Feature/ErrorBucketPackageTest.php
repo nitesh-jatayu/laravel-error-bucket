@@ -2,6 +2,7 @@
 
 namespace Jatayu\ErrorBucket\Tests\Feature;
 
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Http\Request;
@@ -153,5 +154,49 @@ class ErrorBucketPackageTest extends TestCase
         $this->artisan('error-bucket:test')
             ->expectsOutputToContain('Error Bucket ping failed:')
             ->assertExitCode(1);
+    }
+
+    public function test_it_does_not_duplicate_reportable_hook_when_exception_handler_is_decorated(): void
+    {
+        config(['logging.default' => 'null']);
+
+        Http::fake([
+            'http://127.0.0.1:8001/api/v1/errors' => Http::response(['status' => 'accepted'], 202),
+        ]);
+
+        $innerHandler = $this->app->make(ExceptionHandler::class);
+        $this->app->singleton(ExceptionHandler::class, static fn () => new class($innerHandler) implements ExceptionHandler
+        {
+            public function __construct(private readonly ExceptionHandler $inner) {}
+
+            public function report(\Throwable $e): void
+            {
+                $this->inner->report($e);
+            }
+
+            public function shouldReport(\Throwable $e): bool
+            {
+                return $this->inner->shouldReport($e);
+            }
+
+            public function render($request, \Throwable $e)
+            {
+                return $this->inner->render($request, $e);
+            }
+
+            public function renderForConsole($output, \Throwable $e): void
+            {
+                $this->inner->renderForConsole($output, $e);
+            }
+
+            public function reportable(callable $reportUsing)
+            {
+                return $this->inner->reportable($reportUsing);
+            }
+        });
+
+        report(new RuntimeException('Decorated handler single report'));
+
+        Http::assertSentCount(1);
     }
 }

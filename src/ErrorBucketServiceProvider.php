@@ -11,6 +11,8 @@ use Throwable;
 
 class ErrorBucketServiceProvider extends ServiceProvider
 {
+    private bool $exceptionHookRegistered = false;
+
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/error-bucket.php', 'error-bucket');
@@ -66,9 +68,11 @@ class ErrorBucketServiceProvider extends ServiceProvider
     private function registerExceptionHandlerHook(): void
     {
         $this->callAfterResolving(ExceptionHandler::class, function (ExceptionHandler $handler): void {
-            if (! method_exists($handler, 'reportable')) {
+            if ($this->exceptionHookRegistered || ! method_exists($handler, 'reportable')) {
                 return;
             }
+
+            $this->exceptionHookRegistered = true;
 
             $handler->reportable(function (Throwable $e): void {
                 if (! $this->app->make('config')->get('error-bucket.auto_report_exceptions', true)) {
