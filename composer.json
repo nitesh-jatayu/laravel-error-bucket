@@ -1,0 +1,60 @@
+{
+    "name": "jatayu/laravel-error-bucket",
+    "description": "Reusable Laravel SDK for reporting exceptions and error logs to Error Bucket.",
+    "keywords": [
+        "laravel",
+        "error-tracking",
+        "monitoring",
+        "exceptions",
+        "error-bucket",
+        "jatayu"
+    ],
+    "type": "library",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Jatayu Technologies"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "guzzlehttp/guzzle": "^7.5",
+        "illuminate/console": "^10.0|^11.0|^12.0",
+        "illuminate/http": "^10.0|^11.0|^12.0",
+        "illuminate/log": "^10.0|^11.0|^12.0",
+        "illuminate/support": "^10.0|^11.0|^12.0",
+        "monolog/monolog": "^3.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^8.0|^9.0|^10.0",
+        "phpunit/phpunit": "^10.5|^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Jatayu\\ErrorBucket\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Jatayu\\ErrorBucket\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Jatayu\\ErrorBucket\\ErrorBucketServiceProvider"
+            ],
+            "aliases": {
+                "ErrorBucket": "Jatayu\\ErrorBucket\\Facades\\ErrorBucket"
+            }
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
