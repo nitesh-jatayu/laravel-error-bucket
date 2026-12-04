@@ -117,7 +117,11 @@ class ErrorBucketClient
 
         $decoded = $response->json();
 
-        return is_array($decoded) ? $decoded : [];
+        if (! is_array($decoded) || ($decoded['status'] ?? null) !== 'ok' || ! is_array($decoded['project'] ?? null)) {
+            throw new RuntimeException('Unexpected response from Error Bucket /api/v1/ping endpoint.');
+        }
+
+        return $decoded;
     }
 
     /**

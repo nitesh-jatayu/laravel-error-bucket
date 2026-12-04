@@ -143,4 +143,15 @@ class ErrorBucketPackageTest extends TestCase
 
         Http::assertNothingSent();
     }
+
+    public function test_ping_rejects_non_error_bucket_200_responses(): void
+    {
+        Http::fake([
+            'http://127.0.0.1:8001/api/v1/ping' => Http::response('<html>Not Error Bucket</html>', 200, ['Content-Type' => 'text/html']),
+        ]);
+
+        $this->artisan('error-bucket:test')
+            ->expectsOutputToContain('Error Bucket ping failed:')
+            ->assertExitCode(1);
+    }
 }
