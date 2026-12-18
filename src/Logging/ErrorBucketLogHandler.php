@@ -22,7 +22,7 @@ class ErrorBucketLogHandler extends AbstractProcessingHandler
                 return;
             }
 
-            if (! config('error-bucket.enabled') || ! config('error-bucket.log_errors', true)) {
+            if (! config('errorBucket.enabled') || ! config('errorBucket.log_errors', true)) {
                 return;
             }
 

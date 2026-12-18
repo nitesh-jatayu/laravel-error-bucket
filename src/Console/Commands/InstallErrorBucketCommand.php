@@ -10,7 +10,7 @@ class InstallErrorBucketCommand extends Command
     /**
      * @var string
      */
-    protected $signature = 'error-bucket:install {--force : Overwrite existing config/error-bucket.php if present}';
+    protected $signature = 'error-bucket:install {--force : Overwrite existing config/errorBucket.php if present}';
 
     /**
      * @var string
