@@ -63,7 +63,7 @@ class ErrorBucketClient
      */
     public function reportLog(string $level, string $message, array $context = [], ?Request $request = null): bool
     {
-        if (self::$isReporting || ! $this->isConfigured() || ! (bool) config('error-bucket.log_errors', true)) {
+        if (self::$isReporting || ! $this->isConfigured() || ! (bool) config('errorBucket.log_errors', true)) {
             return false;
         }
 
@@ -153,22 +153,22 @@ class ErrorBucketClient
                 'User-Agent' => 'jatayu-laravel-error-bucket/1.0',
                 'X-Error-Bucket-SDK' => 'jatayu/laravel-error-bucket',
             ])
-            ->connectTimeout(max(0.2, (float) config('error-bucket.connect_timeout', 1.5)))
-            ->timeout(max(0.5, (float) config('error-bucket.timeout', 2.5)));
+            ->connectTimeout(max(0.2, (float) config('errorBucket.connect_timeout', 1.5)))
+            ->timeout(max(0.5, (float) config('errorBucket.timeout', 2.5)));
     }
 
     private function isConfigured(): bool
     {
-        return (bool) config('error-bucket.enabled', false)
+        return (bool) config('errorBucket.enabled', false)
             && $this->baseUrl() !== ''
             && $this->token() !== '';
     }
 
     private function baseUrl(): string
     {
-        $url = config('error-bucket.url');
+        $url = config('errorBucket.url');
         if (! is_string($url) || trim($url) === '') {
-            $url = config('error-bucket.endpoint', '');
+            $url = config('errorBucket.endpoint', '');
         }
 
         return rtrim(trim((string) $url), '/');
@@ -176,12 +176,12 @@ class ErrorBucketClient
 
     private function token(): string
     {
-        return trim((string) config('error-bucket.token', ''));
+        return trim((string) config('errorBucket.token', ''));
     }
 
     private function isExcluded(Throwable $e): bool
     {
-        $excluded = config('error-bucket.excluded_exceptions', []);
+        $excluded = config('errorBucket.excluded_exceptions', []);
         if (! is_array($excluded)) {
             return false;
         }

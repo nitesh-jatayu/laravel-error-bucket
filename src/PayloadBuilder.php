@@ -42,7 +42,7 @@ class PayloadBuilder
         $rawTrace = $this->sanitizeUtf8($e->getTraceAsString());
 
         $payload = [
-            'environment' => $this->sanitizeEnvironment((string) config('error-bucket.environment', app()->environment())),
+            'environment' => $this->sanitizeEnvironment((string) config('errorBucket.environment', app()->environment())),
             'exception_class' => Str::limit($e::class, 191, ''),
             'message' => $rawMessage !== '' ? Str::limit($rawMessage, 65000) : Str::limit($e::class, 191, ''),
             'level' => $this->normalizeLevel($level),
@@ -87,7 +87,7 @@ class PayloadBuilder
         }
 
         $payload = [
-            'environment' => $this->sanitizeEnvironment((string) config('error-bucket.environment', app()->environment())),
+            'environment' => $this->sanitizeEnvironment((string) config('errorBucket.environment', app()->environment())),
             'exception_class' => Str::limit($exceptionClass, 191, ''),
             'message' => Str::limit($finalMessage, 65000),
             'level' => $normalizedLevel,
@@ -108,7 +108,7 @@ class PayloadBuilder
      */
     private function attachProjectAndRequest(array $payload, ?Request $request): array
     {
-        $projectId = (int) config('error-bucket.project_id', 0);
+        $projectId = (int) config('errorBucket.project_id', 0);
         if ($projectId >= 1) {
             $payload['project_id'] = $projectId;
         }
@@ -159,7 +159,7 @@ class PayloadBuilder
             'source' => $source,
         ];
 
-        $release = config('error-bucket.release');
+        $release = config('errorBucket.release');
         if (is_string($release) && trim($release) !== '') {
             $context['release'] = trim($release);
         }
@@ -354,7 +354,7 @@ class PayloadBuilder
 
         $needles = array_map(
             static fn (mixed $item): string => strtolower(trim((string) $item)),
-            (array) config('error-bucket.scrub_keys', [])
+            (array) config('errorBucket.scrub_keys', [])
         );
 
         $clean = [];

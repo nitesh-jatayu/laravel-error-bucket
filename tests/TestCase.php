@@ -16,12 +16,12 @@ abstract class TestCase extends Orchestra
 
     protected function defineEnvironment($app): void
     {
-        $app['config']->set('error-bucket.enabled', true);
-        $app['config']->set('error-bucket.url', 'http://127.0.0.1:8001');
-        $app['config']->set('error-bucket.token', 'eb_live_pkg_test_token_12345');
-        $app['config']->set('error-bucket.project_id', 1);
-        $app['config']->set('error-bucket.environment', 'testing');
-        $app['config']->set('error-bucket.timeout', 2.5);
-        $app['config']->set('error-bucket.connect_timeout', 1.5);
+        $app['config']->set('errorBucket.enabled', true);
+        $app['config']->set('errorBucket.url', 'http://127.0.0.1:8001');
+        $app['config']->set('errorBucket.token', 'eb_live_pkg_test_token_12345');
+        $app['config']->set('errorBucket.project_id', 1);
+        $app['config']->set('errorBucket.environment', 'testing');
+        $app['config']->set('errorBucket.timeout', 2.5);
+        $app['config']->set('errorBucket.connect_timeout', 1.5);
     }
 }

@@ -21,7 +21,7 @@ class TestErrorBucketCommand extends Command
 
     public function handle(ErrorBucketClient $client): int
     {
-        if (! config('error-bucket.enabled')) {
+        if (! config('errorBucket.enabled')) {
             $this->warn('ERROR_BUCKET_ENABLED is false. Set ERROR_BUCKET_ENABLED=true in .env to enable reporting.');
 
             return self::FAILURE;

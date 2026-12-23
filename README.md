@@ -8,7 +8,7 @@ Reusable Laravel SDK (Laravel 10, 11, and 12) for reporting unhandled exceptions
 - **Deduplicated exception + log forwarding:** Forwards both uncaught exceptions (`report($e)`) and caught `Log::error($e)` / `Log::error('...')` calls without double-reporting the same `Throwable`.
 - **Fail-safe & recursion-safe:** Enforces short connect/request timeouts, swallows transport failures, and guards against infinite reporting loops.
 - **Client-side redaction & bounds:** Scrubs sensitive headers, query params, and request payloads, caps stack traces at 100 frames, and stays below Error Bucket's 64 KB `request_payload` limit.
-- **Artisan helpers:** `php artisan error-bucket:install` and `php artisan error-bucket:test [--exception]`.
+- **Artisan helpers:** `php artisan error-bucket:install`, `php artisan error-bucket:test [--exception]`, and `php artisan error-bucket:uninstall`.
 
 ---
 
@@ -68,6 +68,14 @@ ERROR_BUCKET_TIMEOUT=2.5
 ```powershell
 php artisan error-bucket:test
 php artisan error-bucket:test --exception
+```
+
+## Uninstall
+
+Remove the published `config/errorBucket.php` file and `ERROR_BUCKET_*` environment variables:
+
+```powershell
+php artisan error-bucket:uninstall
 ```
 
 ## Optional Env Toggles

@@ -6,6 +6,7 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Jatayu\ErrorBucket\ErrorBucketClient;
@@ -135,8 +136,8 @@ class ErrorBucketPackageTest extends TestCase
     {
         Http::fake();
         config([
-            'error-bucket.auto_report_exceptions' => false,
-            'error-bucket.log_errors' => false,
+            'errorBucket.auto_report_exceptions' => false,
+            'errorBucket.log_errors' => false,
         ]);
 
         report(new RuntimeException('Skipped auto report'));
@@ -198,5 +199,63 @@ class ErrorBucketPackageTest extends TestCase
         report(new RuntimeException('Decorated handler single report'));
 
         Http::assertSentCount(1);
+    }
+
+    public function test_install_and_uninstall_commands_manage_config_and_env_files(): void
+    {
+        $configPath = config_path('errorBucket.php');
+        $legacyConfigPath = config_path('error-bucket.php');
+        $envPath = base_path('.env');
+        $envExamplePath = base_path('.env.example');
+
+        $originalEnv = is_file($envPath) ? file_get_contents($envPath) : null;
+        $originalEnvExample = is_file($envExamplePath) ? file_get_contents($envExamplePath) : null;
+
+        try {
+            @unlink($configPath);
+            @unlink($legacyConfigPath);
+            file_put_contents($envPath, "APP_NAME=TestApp\n");
+            file_put_contents($envExamplePath, "APP_NAME=Laravel\n");
+
+            $this->artisan('error-bucket:install')
+                ->expectsOutputToContain('Error Bucket SDK installed.')
+                ->assertExitCode(0);
+
+            $this->assertFileExists($configPath);
+            $this->assertStringContainsString('ERROR_BUCKET_ENABLED=true', (string) file_get_contents($envPath));
+            $this->assertStringContainsString('ERROR_BUCKET_ENABLED=false', (string) file_get_contents($envExamplePath));
+
+            file_put_contents($legacyConfigPath, "<?php return [];\n");
+
+            $exitCode = Artisan::call('error-bucket:uninstall');
+            $output = Artisan::output();
+
+            $this->assertSame(0, $exitCode);
+            $this->assertStringContainsString('Removed config/errorBucket.php.', $output);
+            $this->assertStringContainsString('Removed config/error-bucket.php.', $output);
+            $this->assertStringContainsString('Removed ERROR_BUCKET_* keys from .env.', $output);
+            $this->assertStringContainsString('Removed ERROR_BUCKET_* keys from .env.example.', $output);
+            $this->assertStringContainsString('Error Bucket SDK uninstalled.', $output);
+
+            $this->assertFileDoesNotExist($configPath);
+            $this->assertFileDoesNotExist($legacyConfigPath);
+            $this->assertSame("APP_NAME=TestApp\n", file_get_contents($envPath));
+            $this->assertSame("APP_NAME=Laravel\n", file_get_contents($envExamplePath));
+        } finally {
+            @unlink($configPath);
+            @unlink($legacyConfigPath);
+
+            if ($originalEnv === null) {
+                @unlink($envPath);
+            } else {
+                file_put_contents($envPath, $originalEnv);
+            }
+
+            if ($originalEnvExample === null) {
+                @unlink($envExamplePath);
+            } else {
+                file_put_contents($envExamplePath, $originalEnvExample);
+            }
+        }
     }
 }

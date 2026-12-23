@@ -6,6 +6,7 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Support\ServiceProvider;
 use Jatayu\ErrorBucket\Console\Commands\InstallErrorBucketCommand;
 use Jatayu\ErrorBucket\Console\Commands\TestErrorBucketCommand;
+use Jatayu\ErrorBucket\Console\Commands\UninstallErrorBucketCommand;
 use Jatayu\ErrorBucket\Logging\ErrorBucketLoggerFactory;
 use Throwable;
 
@@ -15,7 +16,7 @@ class ErrorBucketServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__.'/../config/error-bucket.php', 'error-bucket');
+        $this->mergeConfigFrom(__DIR__.'/../config/errorBucket.php', 'errorBucket');
 
         $this->app->singleton(PayloadBuilder::class);
         $this->app->singleton(ErrorBucketClient::class, function ($app): ErrorBucketClient {
@@ -30,12 +31,13 @@ class ErrorBucketServiceProvider extends ServiceProvider
     {
         if ($this->app->runningInConsole()) {
             $this->publishes([
-                __DIR__.'/../config/error-bucket.php' => config_path('error-bucket.php'),
+                __DIR__.'/../config/errorBucket.php' => config_path('errorBucket.php'),
             ], 'error-bucket-config');
 
             $this->commands([
                 InstallErrorBucketCommand::class,
                 TestErrorBucketCommand::class,
+                UninstallErrorBucketCommand::class,
             ]);
         }
     }
@@ -48,11 +50,11 @@ class ErrorBucketServiceProvider extends ServiceProvider
             $config->set('logging.channels.error_bucket', [
                 'driver' => 'custom',
                 'via' => ErrorBucketLoggerFactory::class,
-                'level' => $config->get('error-bucket.log_level', 'error'),
+                'level' => $config->get('errorBucket.log_level', 'error'),
             ]);
         }
 
-        if (! $config->get('error-bucket.log_errors', true)) {
+        if (! $config->get('errorBucket.log_errors', true)) {
             return;
         }
 
@@ -75,7 +77,7 @@ class ErrorBucketServiceProvider extends ServiceProvider
             $this->exceptionHookRegistered = true;
 
             $handler->reportable(function (Throwable $e): void {
-                if (! $this->app->make('config')->get('error-bucket.auto_report_exceptions', true)) {
+                if (! $this->app->make('config')->get('errorBucket.auto_report_exceptions', true)) {
                     return;
                 }
 
