@@ -152,6 +152,7 @@ class ErrorBucketClient
             ->withHeaders([
                 'User-Agent' => 'jatayu-laravel-error-bucket/1.0',
                 'X-Error-Bucket-SDK' => 'jatayu/laravel-error-bucket',
+                'X-Error-Bucket-Token' => $this->token(),
             ])
             ->connectTimeout(max(0.2, (float) config('errorBucket.connect_timeout', 1.5)))
             ->timeout(max(0.5, (float) config('errorBucket.timeout', 2.5)));

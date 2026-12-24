@@ -37,6 +37,7 @@ class ErrorBucketPackageTest extends TestCase
         Http::assertSentCount(1);
         Http::assertSent(function (ClientRequest $request): bool {
             return $request->hasHeader('X-Error-Bucket-SDK', 'jatayu/laravel-error-bucket')
+                && $request->hasHeader('X-Error-Bucket-Token', 'eb_live_pkg_test_token_12345')
                 && $request->hasHeader('Authorization', 'Bearer eb_live_pkg_test_token_12345')
                 && $request->data()['message'] === 'Auto-hooked package exception';
         });
